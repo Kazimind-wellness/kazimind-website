@@ -280,7 +280,7 @@ document.getElementById('signupForm').addEventListener('submit', function(e) {
 
         </div>
 
-        <p class="copyR">&copy; 2025 Kazimind Wellness. All rights reserved.</p>
+        <p class="copyR">&copy; <?php echo date('Y'); ?> Kazimind Wellness. All rights reserved.</p>
     </div>
 
 

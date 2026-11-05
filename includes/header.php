@@ -96,7 +96,7 @@ if ($isLoggedIn) {
         <button class="menu-btn">☰</button>
 
         <ul class="nav-links">
-            <li><a href="index.php">Home</a></li>
+            <li><a href="./">Home</a></li>
             <li class="dropdown">
                 <a href="#">Who We Are</a>
                 <ul class="dropdown-content">

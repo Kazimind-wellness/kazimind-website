@@ -163,7 +163,7 @@ Our work is rooted in cultivating resilience, clarity, and balance guiding indiv
     <ul>
       <li><span>Anxiety and Depression</span></li>
       <!-- <li><span>Chronic and Acute Body Pain</span></li> -->
-      <li><span>Stress Management</span></li>
+      <li><span><a href="stressManagement.php">Stress Management</a></span></li>
       <li><span>Trauma, PTSD and C-PTSD</span></li>
       <li><span>Gender and Sexuality</span></li>
       <li><span><a href="eatingDisorder.php">Eating Disorders</a></span></li>
