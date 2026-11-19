@@ -376,7 +376,7 @@ Our work is rooted in cultivating resilience, clarity, and balance guiding indiv
     const images = [
         "images/imageB.webp",
         "images/imageB1.webp",
-        "images/imageB2.webp",
+        // "images/imageB2.webp",
         "images/imageB3.webp",
         "images/imageB6.webp",
         "images/imageB7.webp",
