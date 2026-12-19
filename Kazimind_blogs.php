@@ -1,138 +1,161 @@
 <?php
 ob_start();
 session_start();
+require_once __DIR__ . '/includes/blog_helpers.php';
+
 $pageTitle = "Kazimind Blogs";
+$blogs = array_reverse(getBlogs());          // newest first
+$featured = $blogs[0] ?? null;
+$rest = array_slice($blogs, 1);
 
-// Get blogs from JSON file
-function getBlogs() {
-    $blogsFile = 'data/blogs.json';
-    if (!file_exists($blogsFile)) {
-        return [];
+/** Renders every image of a post as a crossfading slideshow (a single image stays static). */
+function kbSlides(array $b, string $eager = 'lazy'): string {
+    $out = '';
+    foreach ($b['images'] as $i => $img) {
+        $out .= '<img class="kb-slide' . ($i === 0 ? ' active' : '') . '" src="' . e($img)
+              . '" alt="' . ($i === 0 ? e($b['title']) : '') . '" loading="' . ($i === 0 ? $eager : 'lazy') . '">';
     }
-    $blogsData = file_get_contents($blogsFile);
-    return json_decode($blogsData, true) ?: [];
+    if (count($b['images']) > 1) {
+        $out .= '<span class="kb-dots" aria-hidden="true">' . str_repeat('<i></i>', count($b['images'])) . '</span>';
+    }
+    return $out;
 }
-
-$blogs = getBlogs();
 ?>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="assets/css/blogs.min.css">
-</head>
-<div class="blogs-hero">
-    <div class="blogs-container">
-        <h1>Kazimind Wellness Blogs</h1>
-        <p>Discover insights, tips, and stories to enhance your wellness journey</p>
-    </div>
-</div>
+<link rel="stylesheet" href="assets/css/blogs-pro.css">
 
-<div class="blogs-container">
-    <?php if (empty($blogs)): ?>
-        <div class="no-blogs">
-            <h3>No Blogs Published Yet</h3>
-            <p>We're working on creating valuable content for your wellness journey. Check back soon!</p>
-        </div>
-    <?php else: ?>
-        <div class="blogs-grid">
-            <?php foreach (array_reverse($blogs) as $blog): ?>
-                <div class="blog-card" id="blog-<?= $blog['id'] ?>">
-                    <div class="blog-image-container">
-                        <div style="text-align: center; padding: 2rem;">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 1rem;">
-                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                            </svg>
-                            <div>Wellness Insights</div>
-                        </div>
-                    </div>
-                    
-                    <div class="blog-content">
-                        <h3 class="blog-title"><?= htmlspecialchars($blog['title']) ?></h3>
-                        
-                        <div class="blog-meta">
-                            <div class="writer-info">
-                                <img src="<?= $blog['writer_image'] ?>" alt="<?= htmlspecialchars($blog['writer_name']) ?>" class="writer-avatar">
-                                <span class="writer-name"><?= htmlspecialchars($blog['writer_name']) ?></span>
-                            </div>
-                            <div class="blog-date">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                                </svg>
-                                <?php
-                                $displayDate = 'Recent';
-                                if (!empty($blog['created_at']) && strtotime($blog['created_at']) !== false) {
-                                    $displayDate = date('M j, Y', strtotime($blog['created_at']));
-                                } else {
-                                    // If date is invalid, use current date
-                                    $displayDate = date('M j, Y');
-                                }
-                                echo $displayDate;
-                                ?>
-                            </div>
-                        </div>
-                        
-                        <div class="blog-excerpt">
-                            <?= substr(strip_tags($blog['content']), 0, 150) ?>...
-                        </div>
-                        
-                        <div class="blog-full-content">
-                            <?= nl2br(htmlspecialchars($blog['content'])) ?>
-                        </div>
-                        
-                        <button class="read-more-btn" onclick="toggleBlogContent(this, '<?= $blog['id'] ?>')">
-                            Read More
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M5 12h14"></path>
-                                <path d="M12 5l7 7-7 7"></path>
-                            </svg>
-                        </button>
-
-                        <button class="read-less-btn" onclick="toggleBlogContent(this, '<?= $blog['id'] ?>')">
-                            Read Less
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M5 12h14"></path>
-                                <path d="M12 19l-7-7 7-7"></path>
-                            </svg>
-                        </button>
-                    </div>
+<div class="kz-blogs">
+    <header class="kb-hero">
+        <div class="kb-wrap">
+            <span class="kb-eyebrow">The Kazimind Journal</span>
+            <h1>Insights for a calmer, healthier mind</h1>
+            <p>Practical tips, expert voices and real stories to support your wellness journey.</p>
+            <?php if ($blogs): ?>
+                <div class="kb-search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+                    <input type="search" id="kbSearch" placeholder="Search articles…" aria-label="Search articles">
                 </div>
-            <?php endforeach; ?>
+            <?php endif; ?>
         </div>
-    <?php endif; ?>
+    </header>
+
+    <main class="kb-wrap kb-main">
+        <?php if (!$blogs): ?>
+            <div class="kb-empty">
+                <h2>No articles published yet</h2>
+                <p>We're preparing valuable content for your wellness journey. Please check back soon.</p>
+            </div>
+        <?php else: ?>
+
+            <?php if ($featured): $fc = blogCover($featured); ?>
+                <a class="kb-featured kb-item" href="blog.php?id=<?= urlencode($featured['id']) ?>"
+                   data-search="<?= e(mb_strtolower($featured['title'] . ' ' . $featured['writer_name'] . ' ' . blogExcerpt($featured['content'], 300))) ?>">
+                    <div class="kb-featured-media kb-slider">
+                        <?php if ($fc): ?>
+                            <?= kbSlides($featured, 'eager') ?>
+                        <?php else: ?>
+                            <div class="kb-placeholder"><span>K</span></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="kb-featured-body">
+                        <span class="kb-badge">Latest</span>
+                        <h2><?= e($featured['title']) ?></h2>
+                        <p><?= e(blogExcerpt($featured['content'], 220)) ?></p>
+                        <div class="kb-meta">
+                            <img src="<?= e($featured['writer_image']) ?>" alt="" class="kb-avatar">
+                            <span><strong><?= e($featured['writer_name']) ?></strong></span>
+                            <span class="kb-sep">·</span><span><?= e(blogDate($featured)) ?></span>
+                            <span class="kb-sep">·</span><span><?= readingTime($featured['content']) ?> min read</span>
+                        </div>
+                        <span class="kb-cta">Read article <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>
+            <?php endif; ?>
+
+            <?php if ($rest): ?>
+                <h2 class="kb-section">More articles</h2>
+                <div class="kb-grid" id="kbGrid">
+                    <?php foreach ($rest as $b): $c = blogCover($b); ?>
+                        <a class="kb-card kb-item" href="blog.php?id=<?= urlencode($b['id']) ?>"
+                           data-search="<?= e(mb_strtolower($b['title'] . ' ' . $b['writer_name'] . ' ' . blogExcerpt($b['content'], 300))) ?>">
+                            <div class="kb-card-media kb-slider">
+                                <?php if ($c): ?>
+                                    <?= kbSlides($b) ?>
+                                <?php else: ?>
+                                    <div class="kb-placeholder"><span>K</span></div>
+                                <?php endif; ?>
+                            </div>
+                            <div class="kb-card-body">
+                                <div class="kb-meta kb-meta-top">
+                                    <span><?= e(blogDate($b)) ?></span>
+                                    <span class="kb-sep">·</span>
+                                    <span><?= readingTime($b['content']) ?> min read</span>
+                                </div>
+                                <h3><?= e($b['title']) ?></h3>
+                                <p><?= e(blogExcerpt($b['content'], 130)) ?></p>
+                                <div class="kb-card-foot">
+                                    <span class="kb-author">
+                                        <img src="<?= e($b['writer_image']) ?>" alt="" class="kb-avatar">
+                                        <?= e($b['writer_name']) ?>
+                                    </span>
+                                    <span class="kb-more">Read more →</span>
+                                </div>
+                            </div>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <p class="kb-noresults" id="kbNoResults" hidden>No articles match your search.</p>
+        <?php endif; ?>
+    </main>
 </div>
 
 <script>
-    function toggleBlogContent(clickedButton, blogId) {
-        const blogCard = document.getElementById(`blog-${blogId}`);
-        
-        // Find elements relative to the clicked button for more reliability
-        const blogContent = clickedButton.closest('.blog-content');
-        const excerpt = blogContent.querySelector('.blog-excerpt');
-        const fullContent = blogContent.querySelector('.blog-full-content');
-        const readMoreBtn = blogContent.querySelector('.read-more-btn');
-        const readLessBtn = blogContent.querySelector('.read-less-btn');
-        
-        if (excerpt.style.display === 'none' || excerpt.style.display === '') {
-            // Show excerpt, hide full content
-            excerpt.style.display = '-webkit-box';
-            fullContent.style.display = 'none';
-            readMoreBtn.style.display = 'inline-flex';
-            readLessBtn.style.display = 'none';
-        } else {
-            // Show full content, hide excerpt
-            excerpt.style.display = 'none';
-            fullContent.style.display = 'block';
-            readMoreBtn.style.display = 'none';
-            readLessBtn.style.display = 'inline-flex';
-        }
-    }
+(function () {
+    var box = document.getElementById('kbSearch');
+    if (!box) return;
+    var items = document.querySelectorAll('.kb-item');
+    var none = document.getElementById('kbNoResults');
+    var section = document.querySelector('.kb-section');
+    box.addEventListener('input', function () {
+        var q = box.value.trim().toLowerCase(), shown = 0;
+        items.forEach(function (el) {
+            var hit = !q || el.dataset.search.indexOf(q) !== -1;
+            el.style.display = hit ? '' : 'none';
+            if (hit) shown++;
+        });
+        none.hidden = shown !== 0;
+        if (section) section.style.display = q ? 'none' : '';
+    });
+})();
 </script>
 
-<?php 
-$content = ob_get_clean(); 
-include 'includes/layout.php'; 
+<script>
+(function () {
+    /* Auto-rotating image slideshow for posts with several images */
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.kb-slider').forEach(function (box, n) {
+        var slides = box.querySelectorAll('.kb-slide');
+        if (slides.length < 2) return;
+        var dots = box.querySelectorAll('.kb-dots i'), cur = 0, timer;
+        function show(i) {
+            slides[cur].classList.remove('active'); if (dots[cur]) dots[cur].classList.remove('on');
+            cur = i % slides.length;
+            slides[cur].classList.add('active'); if (dots[cur]) dots[cur].classList.add('on');
+        }
+        if (dots[0]) dots[0].classList.add('on');
+        if (reduce) return;
+        function start() { stop(); timer = setInterval(function () { show(cur + 1); }, 2000 + (n % 4) * 400); }
+        function stop() { clearInterval(timer); }
+        box.parentNode.addEventListener('mouseenter', stop);
+        box.parentNode.addEventListener('mouseleave', start);
+        document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+        setTimeout(start, (n % 4) * 700);
+    });
+})();
+</script>
+
+<?php
+$content = ob_get_clean();
+include 'includes/layout.php';
 ?>
