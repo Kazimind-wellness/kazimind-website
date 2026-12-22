@@ -224,7 +224,7 @@ document.getElementById('signupForm').addEventListener('submit', function(e) {
 
   const formData = new FormData(this);
 
-  fetch('subscribe.php', {
+  fetch('subscribe', {
     method: 'POST',
     body: formData
   })
