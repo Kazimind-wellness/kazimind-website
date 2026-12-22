@@ -123,6 +123,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 }
+
+$kzBannerImage = 'images/Book Appointment Touchscreen Interface.png';
+$kzBannerAlt   = 'KaziMind Wellness book appointment';
 ?>
 
 <!DOCTYPE html>

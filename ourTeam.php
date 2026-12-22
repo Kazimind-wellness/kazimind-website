@@ -2,6 +2,9 @@
 ob_start();
 session_start();
 $pageTitle = "Book Now";
+
+$kzBannerImage = 'images/group of girls.webp';
+$kzBannerAlt   = 'KaziMind Wellness Team';
 ?>
 <head>
     <meta charset="UTF-8">

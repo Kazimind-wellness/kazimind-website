@@ -20,6 +20,9 @@ function kbSlides(array $b, string $eager = 'lazy'): string {
     }
     return $out;
 }
+
+$kzBannerImage = 'images/blogs.png';
+$kzBannerAlt   = 'KaziMind Wellness blogs';
 ?>
 <link rel="stylesheet" href="assets/css/blogs-pro.css">
 

@@ -2,6 +2,9 @@
 ob_start();
 session_start();
 $pageTitle = "Book Now";
+
+$kzBannerImage = 'images/Serene Lakeside Solitude.png';
+$kzBannerAlt   = 'KaziMind Wellness Areas Of Focus';
 ?>
 <head>
     <meta charset="UTF-8">

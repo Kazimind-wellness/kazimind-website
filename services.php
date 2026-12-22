@@ -2,6 +2,9 @@
 ob_start();
 session_start();
 $pageTitle = "Book Now";
+
+$kzBannerImage = 'images/Triumphant Climb at Sunrise.webp';
+$kzBannerAlt   = 'KaziMind Wellness services';
 ?>
 <head>
     <meta charset="UTF-8">

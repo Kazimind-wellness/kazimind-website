@@ -2,6 +2,9 @@
 ob_start();
 session_start();
 $pageTitle = "Stress Management";
+
+$kzBannerImage = 'images/Pressure of Stress.png';
+$kzBannerAlt   = 'KaziMind Wellness stress management';
 ?>
 
 <head>

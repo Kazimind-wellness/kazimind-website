@@ -2,6 +2,10 @@
 ob_start();
 session_start();
 $pageTitle = "About Us";
+
+// Per-page banner
+$kzBannerImage = 'images/Teamwork at Sunrise.webp';
+$kzBannerAlt   = 'About KaziMind Wellness';
 ?>
 
 <head>

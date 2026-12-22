@@ -174,8 +174,14 @@ if ($isLoggedIn) {
 <div class="kz-backdrop" id="kzBackdrop"></div>
 
 <!-- Banner -->
+<?php
+$kzBannerImage = $kzBannerImage ?? 'images/HEad.webp';
+$kzBannerAlt   = $kzBannerAlt   ?? 'staying calm image';
+?>
 <div class="kz-banner">
-    <img src="images/HEad.webp" alt="Green leaves" id="kzBannerImg">
+    <img src="<?= htmlspecialchars($kzBannerImage) ?>"
+         alt="<?= htmlspecialchars($kzBannerAlt) ?>"
+         id="kzBannerImg">
 </div>
 
 <script>

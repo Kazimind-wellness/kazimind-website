@@ -2,6 +2,9 @@
 ob_start();
 session_start();
 $pageTitle = "Book Now";
+
+$kzBannerImage = 'images/Golden Sunset Over Rippling Waters.png';
+$kzBannerAlt   = 'KaziMind Wellness Events Calendar';
 ?>
 <head>
     <meta charset="UTF-8">

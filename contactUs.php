@@ -2,6 +2,9 @@
 ob_start();
 session_start();
 $pageTitle = "Book Now";
+
+$kzBannerImage = 'images/Contact Us Banner with Wooden Icons.png';
+$kzBannerAlt   = 'KaziMind Wellness Contact Us';
 ?>
 
 <?php

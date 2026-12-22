@@ -58,6 +58,9 @@ $bodyHtml = preg_replace_callback('#</h[23]>#i', function ($m) use (&$n, $inline
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $url = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? '') . strtok($_SERVER['REQUEST_URI'] ?? '', '?') . '?id=' . urlencode($blog['id']);
+
+$kzBannerImage = 'images/blogs.png';
+$kzBannerAlt   = 'KaziMind Wellness Events Calendar';
 ?>
 <link rel="stylesheet" href="assets/css/blogs-pro.css">
 <style>
